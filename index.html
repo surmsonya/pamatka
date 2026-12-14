@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru" id="top">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>КАК ОПУБЛИКОВАТЬ СВОЙ САЙТ КРУТО</title>
+  <link rel="preload" href="assets/5by7.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script src="site.js" defer></script>
+</head>
+<body>
+  <div class="page">
+    <main>
+      <section class="hero" aria-labelledby="main-title">
+        <div class="hero-copy">
+          <h1 class="gradient-heading" id="main-title">
+            <span>КАК</span>
+            <span>ОПУБЛИКОВАТЬ</span>
+            <span>СВОЙ САЙТ</span>
+            <span>КРУТО</span>
+          </h1>
+          <p>чтобы&nbsp;один раз уделить время настройке, а&nbsp;потом в&nbsp;любом проекте просто писать в&nbsp;ии «опубликуй»</p>
+        </div>
+      </section>
+
+      <div class="guide" id="guide">
+        <section class="step" aria-labelledby="step-repository">
+          <h2 class="gradient-heading" id="step-repository">1.&nbsp;создай репозиторий (облачное хранилище кода)</h2>
+          <div class="step-body">
+            <ol class="repository-list" role="list">
+              <li><a href="https://github.com/signup">Зарегистрируйся на&nbsp;GitHub</a> и&nbsp;подтверди почту.</li>
+              <li>открой <a href="https://github.com/new">форму создания репозитория</a></li>
+              <li>введи название (отобразится в&nbsp;ссылке сайта) и&nbsp;выбери <strong>Public</strong> (учитывай, что&nbsp;при&nbsp;этом файлы сайта тоже будут доступны всем. для&nbsp;коммерческих проектов потребуется приватный репозиторий)</li>
+              <li>скопируй адрес открывшегося репозитория</li>
+            </ol>
+          </div>
+        </section>
+
+        <section class="step" aria-labelledby="step-token">
+          <h2 class="gradient-heading" id="step-token">2.&nbsp;создай токен&nbsp;</h2>
+          <div class="step-body">
+            <p>Открой <a href="https://github.com/settings/personal-access-tokens/new">форму создания fine-grained token</a> и&nbsp;заполни поля:</p>
+            <table class="token-table">
+              <thead>
+                <tr><th scope="col">Поле</th><th scope="col">Что выбрать</th></tr>
+              </thead>
+              <tbody>
+                <tr><th scope="row">Token name</th><td>любое</td></tr>
+                <tr><th scope="row">Expiration</th><td>30 дней</td></tr>
+                <tr><th scope="row">Resource owner</th><td>Твой аккаунт GitHub</td></tr>
+                <tr><th scope="row">Repository access</th><td><strong>All repositories</strong></td></tr>
+                <tr><th scope="row">Permissions → Contents</th><td><strong>Read and write</strong></td></tr>
+              </tbody>
+            </table>
+            <p>нажми <strong>Generate token</strong> и&nbsp;скопируй строку, которая начинается с&nbsp;github_pat_. не&nbsp;показывай ее ии, вставишь её вручную в&nbsp;Терминал, когда&nbsp;скрипт попросит (пока&nbsp;что&nbsp;сохрани где-нибудь)</p>
+          </div>
+        </section>
+
+        <section class="step" aria-labelledby="step-upload">
+          <h2 class="gradient-heading" id="step-upload">3.&nbsp;загрузи папку</h2>
+          <div class="step-body">
+            <p>напиши в&nbsp;свой ии:</p>
+            <div class="prompt-block">
+              <blockquote class="prompt">
+                <p>"я впервые публикую сайт на&nbsp;GitHub. работаю на&nbsp;Mac. Git, GitHub CLI и&nbsp;Homebrew у&nbsp;меня не&nbsp;установлены.</p>
+                <p>папка проекта открыта в&nbsp;Codex. мой репозиторий: [вставь ссылку на&nbsp;свой репозиторий]. у&nbsp;меня есть fine-grained токен с&nbsp;правом Contents → Read and write для&nbsp;этого репозитория.</p>
+                <p>дай мне один блок для&nbsp;вставки в&nbsp;Терминал без&nbsp;установки программ. перед&nbsp;загрузкой покажи, какие файлы попадут на&nbsp;GitHub, и&nbsp;попроси ввести токен скрытым вводом."</p>
+              </blockquote>
+              <button class="copy-button" type="button" aria-label="Скопировать промпт" hidden>Скопировать промпт</button>
+              <span class="copy-status visually-hidden" role="status"></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="step" aria-labelledby="step-pages">
+          <h2 class="gradient-heading" id="step-pages">4.&nbsp;включи GitHub Pages (чтобы&nbsp;получить ссылку)</h2>
+          <div class="step-body">
+            <p>открой <strong>Settings → Pages</strong>. в&nbsp;поле <strong>Source</strong> выбери <strong>Deploy from a branch</strong>, затем ветку <strong>main</strong> и&nbsp;папку <strong>/(root)</strong>. нажми <strong>Save</strong>. когда&nbsp;публикация завершится, в&nbsp;этом же разделе появится ссылка на&nbsp;сайт. <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site">Настройка GitHub Pages</a></p>
+          </div>
+        </section>
+
+        <button class="victory-button gradient-heading" type="button">победа</button>
+
+        <p class="afterword"><strong>дальше</strong> ты можешь (пока&nbsp;не&nbsp;истечет токен) сколько угодно раз доделывать сайт (или&nbsp;создавать новые. например, как&nbsp;подарок на&nbsp;новый год) и&nbsp;постить его, просто написав в&nbsp;чат с&nbsp;ии «запушь на&nbsp;гитхаб»</p>
+
+        <aside class="help" id="help" aria-labelledby="help-title">
+          <h2 class="gradient-heading" id="help-title" tabindex="-1">ОШИБКА?&nbsp;</h2>
+          <p>сделай скриншот и&nbsp;отправь в&nbsp;чат с&nbsp;ии, спроси, что&nbsp;делать. единственное, что&nbsp;нельзя показывать ии&nbsp;- это сгенерированный токен&nbsp;</p>
+        </aside>
+      </div>
+    </main>
+  </div>
+  <a class="help-link" href="#help-title">ошибка&nbsp;?</a>
+  <div class="celebration-layer" aria-hidden="true" hidden></div>
+</body>
+</html>
