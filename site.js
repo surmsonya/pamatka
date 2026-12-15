@@ -48,14 +48,18 @@ function showCopyStatus(message) {
 
 const victoryButton = document.querySelector(".victory-button");
 const celebrationLayer = document.querySelector(".celebration-layer");
+const hoverPointer = matchMedia("(hover: hover) and (pointer: fine)");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const celebrationDuration = 5000;
 const flakeCount = 20;
-let celebrationFrame;
-let celebrationTimer;
 
-victoryButton.addEventListener("click", () => {
-  stopCelebration();
+victoryButton.addEventListener("pointerenter", (event) => {
+  if (hoverPointer.matches && event.pointerType !== "touch") celebrate();
+});
+victoryButton.addEventListener("click", celebrate);
+
+function celebrate() {
+  if (!celebrationLayer.hidden) return;
 
   const { left, top, width, height } = victoryButton.getBoundingClientRect();
   const originX = left + width / 2;
@@ -79,6 +83,7 @@ victoryButton.addEventListener("click", () => {
   });
 
   celebrationLayer.replaceChildren(...flakes.map((flake) => flake.element));
+  celebrationLayer.style.opacity = "1";
   celebrationLayer.hidden = false;
 
   function draw(seconds) {
@@ -94,29 +99,25 @@ victoryButton.addEventListener("click", () => {
     }
   }
 
-  if (reducedMotion.matches) {
-    draw(.3);
-  } else {
-    const startTime = performance.now();
-    function animate(now) {
-      const elapsed = now - startTime;
-      if (elapsed < celebrationDuration) {
-        draw(elapsed / 1000);
-        celebrationFrame = requestAnimationFrame(animate);
-      }
+  const start = performance.now();
+  const fadeDuration = celebrationDuration * .24;
+  const still = reducedMotion.matches;
+  draw(still ? .3 : 0);
+
+  function animate(now) {
+    const elapsed = now - start;
+    if (elapsed >= celebrationDuration) {
+      celebrationLayer.hidden = true;
+      celebrationLayer.replaceChildren();
+      return;
     }
-    draw(0);
-    celebrationFrame = requestAnimationFrame(animate);
+
+    celebrationLayer.style.opacity = Math.min(1, (celebrationDuration - elapsed) / fadeDuration);
+    if (!still) draw(Math.max(0, elapsed) / 1000);
+    requestAnimationFrame(animate);
   }
 
-  celebrationTimer = setTimeout(stopCelebration, celebrationDuration);
-});
-
-function stopCelebration() {
-  cancelAnimationFrame(celebrationFrame);
-  clearTimeout(celebrationTimer);
-  celebrationLayer.hidden = true;
-  celebrationLayer.replaceChildren();
+  requestAnimationFrame(animate);
 }
 
 function bounce(position, limit) {
@@ -125,3 +126,39 @@ function bounce(position, limit) {
   const distance = (position % span + span) % span;
   return limit - Math.abs(distance - limit);
 }
+
+const headings = document.querySelectorAll(".gradient-heading");
+let headingFrame = 0;
+
+function scheduleHeadingHighlights() {
+  if (!hoverPointer.matches && !headingFrame) {
+    headingFrame = requestAnimationFrame(highlightCenteredHeadings);
+  }
+}
+
+function highlightCenteredHeadings() {
+  headingFrame = 0;
+  if (hoverPointer.matches) return;
+
+  const viewport = window.visualViewport;
+  const height = viewport?.height ?? innerHeight;
+  const center = (viewport?.offsetTop ?? 0) + height / 2;
+  const margin = height * .055;
+  for (const heading of headings) {
+    const { top, bottom } = heading.getBoundingClientRect();
+    heading.toggleAttribute("data-centered", top <= center + margin && bottom >= center - margin);
+  }
+}
+
+hoverPointer.addEventListener("change", () => {
+  if (hoverPointer.matches) {
+    headings.forEach((heading) => heading.removeAttribute("data-centered"));
+  } else {
+    scheduleHeadingHighlights();
+  }
+});
+window.addEventListener("scroll", scheduleHeadingHighlights, { passive: true });
+window.addEventListener("resize", scheduleHeadingHighlights);
+window.visualViewport?.addEventListener("resize", scheduleHeadingHighlights);
+document.fonts.ready.then(scheduleHeadingHighlights);
+scheduleHeadingHighlights();

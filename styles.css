@@ -16,6 +16,7 @@
   --link: #b0214f;
   --warm-gradient: linear-gradient(164deg, #ff439e 4%, #ff6684 37%, #ff885a 70%, #ffe478 100%);
   --warm-edge: #fff7aa;
+  --heading-gradient: linear-gradient(110deg, #6f0e36, #992c0d 53%, #785400);
   --leading-scale: .775;
   --flake: polygon(43% 0, 57% 0, 57% 29%, 71% 29%, 71% 14%, 86% 14%, 86% 29%, 71% 29%, 71% 43%, 100% 43%, 100% 57%, 71% 57%, 71% 71%, 86% 71%, 86% 86%, 71% 86%, 71% 71%, 57% 71%, 57% 100%, 43% 100%, 43% 71%, 29% 71%, 29% 86%, 14% 86%, 14% 71%, 29% 71%, 29% 57%, 0 57%, 0 43%, 29% 43%, 29% 29%, 14% 29%, 14% 14%, 29% 14%, 29% 29%, 43% 29%);
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -138,12 +139,12 @@ p, h1, h2, blockquote, ol {
   text-wrap: pretty;
 }
 
-:is(.gradient-heading, .prompt-block, .help-link) {
+:is(.prompt-block, .help-link, .victory-button) {
   isolation: isolate;
   position: relative;
 }
 
-:is(.gradient-heading, .prompt-block, .help-link)::before {
+:is(.prompt-block, .help-link, .victory-button)::before {
   position: absolute;
   z-index: -1;
   inset: 0;
@@ -154,19 +155,30 @@ p, h1, h2, blockquote, ol {
   pointer-events: none;
 }
 
-.gradient-heading::before {
-  inset: -.19em -.31em;
-  opacity: 0;
-  transition: opacity 270ms ease;
-}
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .gradient-heading {
+    background-image: var(--heading-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    transition: color 250ms ease;
+  }
 
-.gradient-heading:focus-visible::before {
-  opacity: 1;
-}
+  @media (hover: hover) and (pointer: fine) {
+    .gradient-heading:hover {
+      color: transparent;
+    }
+  }
 
-@media (hover: hover) {
-  .gradient-heading:hover::before {
-    opacity: 1;
+  @media (hover: none), (pointer: coarse) {
+    .gradient-heading[data-centered] {
+      color: transparent;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .gradient-heading:is(:hover, [data-centered]) {
+      color: CanvasText;
+    }
   }
 }
 
@@ -314,8 +326,6 @@ p, h1, h2, blockquote, ol {
   --surface-radius: .36em;
   --edge-blur: .37em;
   --edge-width: .07em;
-  inset: 0;
-  opacity: 1;
 }
 
 .victory-button:hover::before {
@@ -465,7 +475,7 @@ p, h1, h2, blockquote, ol {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .gradient-heading::before {
+  .gradient-heading {
     transition: none;
   }
 }
