@@ -56,6 +56,7 @@ p, h1, h2, blockquote, ol {
 }
 
 .page {
+  --display-size: clamp(46px, 10.7vw, 155px);
   width: min(100% - 88px, 1160px);
   margin-inline: auto;
 }
@@ -69,7 +70,7 @@ p, h1, h2, blockquote, ol {
 }
 
 .hero h1 {
-  font: normal clamp(46px, 10.7vw, 155px)/calc(.7em + .12em * var(--leading-scale)) "5by7", "Snow Pixel", "Arial Black", sans-serif;
+  font: normal var(--display-size)/calc(.7em + .12em * var(--leading-scale)) "5by7", "Snow Pixel", "Arial Black", sans-serif;
   letter-spacing: -.025em;
   width: fit-content;
   margin-inline: auto;
@@ -264,7 +265,7 @@ p, h1, h2, blockquote, ol {
   border: 0;
   background: none;
   color: var(--ink);
-  font: normal clamp(40px, 6.1vw, 84px)/1 "5by7", "Arial Black", sans-serif;
+  font: normal var(--display-size)/1 "5by7", "Arial Black", sans-serif;
   letter-spacing: -.015em;
   text-align: center;
 }
@@ -376,11 +377,8 @@ p, h1, h2, blockquote, ol {
 
 @media (max-width: 750px) {
   .page {
+    --display-size: clamp(26px, 12.35vw, 85px);
     width: calc(100% - 34px);
-  }
-
-  .hero h1 {
-    font-size: clamp(26px, 12.35vw, 85px);
   }
 
   .hero p {
