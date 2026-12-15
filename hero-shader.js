@@ -29,7 +29,7 @@ function mountPageGradient() {
     layer.dataset.edge = fromBottom ? "bottom" : "top";
 
     const moving = Math.abs(target.x - pointer.x) + Math.abs(target.y - pointer.y) > .002;
-    const blend = moving && !reducedMotion.matches ? .18 : 1;
+    const blend = moving && !reducedMotion.matches ? .32 : 1;
     pointer.x += (target.x - pointer.x) * blend;
     pointer.y += (target.y - pointer.y) * blend;
 
@@ -114,14 +114,18 @@ function createGradientRenderer(canvas) {
       vec2 field = vec2(uv.x, mix(uv.y, 1.0 - uv.y, fromBottom));
       vec2 mouse = vec2(pointer.x, mix(pointer.y, 1.0 - pointer.y, fromBottom));
       vec2 offset = mouse - 0.5;
+      float displacement = length(offset);
+      vec2 delta = (field - mouse) * vec2(1.05, 0.84);
+      float light = exp(-8.0 * dot(delta, delta));
       float narrow = smoothstep(0.0, 1.0, scrollProgress);
       float height = mix(1.0, 0.07, narrow);
       float y = field.y / height;
       float edge = 1.0 - smoothstep(0.41, 0.99, y);
       float fade = 1.0 - smoothstep(0.32, 1.0, scrollProgress);
 
-      float wave = sin(field.x * 5.0 + offset.x * 3.2) * 0.073;
-      float band = y + wave + (field.x - 0.5) * 0.13 - offset.y * 0.25;
+      float wave = sin(field.x * 5.0 + offset.x * 6.4) * (0.073 + displacement * 0.14);
+      float band = y + wave + (field.x - 0.5) * 0.13 - offset.y * 0.48;
+      band += light * displacement * 0.36;
       vec3 pink = vec3(1.0, 0.27, 0.60);
       vec3 coral = vec3(1.0, 0.43, 0.48);
       vec3 orange = vec3(1.0, 0.63, 0.35);
@@ -130,9 +134,7 @@ function createGradientRenderer(canvas) {
       color = mix(color, orange, smoothstep(0.33, 0.65, band));
       color = mix(color, yellow, smoothstep(0.59, 0.96, band));
 
-      vec2 delta = (field - mouse) * vec2(1.05, 0.84);
-      float light = exp(-8.0 * dot(delta, delta));
-      color = mix(color, vec3(1.0, 0.91, 0.65), light * 0.24);
+      color = mix(color, vec3(1.0, 0.91, 0.65), light * (0.24 + displacement * 0.48));
       gl_FragColor = vec4(color, edge * fade);
     }
   `;

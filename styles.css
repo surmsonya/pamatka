@@ -347,6 +347,10 @@ p, h1, h2, blockquote, ol {
   text-transform: lowercase;
 }
 
+.help h2:focus {
+  outline: none;
+}
+
 .help p {
   max-width: 32em;
   text-wrap: pretty;
