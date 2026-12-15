@@ -4,6 +4,7 @@ function mountPageGradient() {
   const layer = document.querySelector(".page-gradient");
   const canvas = layer.querySelector("canvas");
   const hero = document.querySelector(".hero");
+  const help = document.querySelector(".help");
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const pointer = { x: .5, y: .5 };
   const target = { x: .5, y: .5 };
@@ -18,9 +19,14 @@ function mountPageGradient() {
 
   function render() {
     frame = 0;
-    const progress = Math.max(0, Math.min(1, scrollY / hero.offsetHeight));
+    const topProgress = Math.max(0, scrollY / hero.offsetHeight);
+    const bottomDistance = help.getBoundingClientRect().bottom - innerHeight;
+    const bottomProgress = Math.max(0, bottomDistance / help.offsetHeight);
+    const fromBottom = bottomProgress < topProgress;
+    const progress = Math.min(topProgress, bottomProgress);
     layer.hidden = progress >= 1;
     if (layer.hidden) return;
+    layer.dataset.edge = fromBottom ? "bottom" : "top";
 
     const moving = Math.abs(target.x - pointer.x) + Math.abs(target.y - pointer.y) > .002;
     const blend = moving && !reducedMotion.matches ? .18 : 1;
@@ -28,12 +34,11 @@ function mountPageGradient() {
     pointer.y += (target.y - pointer.y) * blend;
 
     if (drawShader) {
-      drawShader(progress, pointer);
+      drawShader(progress, pointer, fromBottom);
     } else {
       const eased = progress * progress * (3 - 2 * progress);
-      layer.style.setProperty("--gradient-width", 1 - .93 * eased);
+      layer.style.setProperty("--gradient-height", 1 - .93 * eased);
       layer.style.setProperty("--gradient-opacity", 1 - eased);
-      layer.style.setProperty("--gradient-edge", eased * 34 + "%");
       layer.style.setProperty("--glow-x", pointer.x * 100 + "%");
       layer.style.setProperty("--glow-y", pointer.y * 100 + "%");
     }
@@ -103,21 +108,20 @@ function createGradientRenderer(canvas) {
     varying vec2 uv;
     uniform vec2 pointer;
     uniform float scrollProgress;
+    uniform float fromBottom;
 
     void main() {
-      vec2 offset = pointer - 0.5;
+      vec2 field = vec2(uv.x, mix(uv.y, 1.0 - uv.y, fromBottom));
+      vec2 mouse = vec2(pointer.x, mix(pointer.y, 1.0 - pointer.y, fromBottom));
+      vec2 offset = mouse - 0.5;
       float narrow = smoothstep(0.0, 1.0, scrollProgress);
-      float center = 0.5 + offset.x * 0.09 * (1.0 - narrow);
-      float halfWidth = mix(0.66, 0.035, narrow);
-      float feather = mix(0.115, 0.065, narrow);
-      float across = 1.0 - smoothstep(
-        max(0.0, halfWidth - feather), halfWidth + feather, abs(uv.x - center)
-      );
-      float down = 1.0 - smoothstep(0.41, 0.99, uv.y);
+      float height = mix(1.0, 0.07, narrow);
+      float y = field.y / height;
+      float edge = 1.0 - smoothstep(0.41, 0.99, y);
       float fade = 1.0 - smoothstep(0.32, 1.0, scrollProgress);
 
-      float wave = sin(uv.x * 5.0 + offset.x * 3.2) * 0.073;
-      float band = uv.y + wave + (uv.x - 0.5) * 0.13 - offset.y * 0.25;
+      float wave = sin(field.x * 5.0 + offset.x * 3.2) * 0.073;
+      float band = y + wave + (field.x - 0.5) * 0.13 - offset.y * 0.25;
       vec3 pink = vec3(1.0, 0.27, 0.60);
       vec3 coral = vec3(1.0, 0.43, 0.48);
       vec3 orange = vec3(1.0, 0.63, 0.35);
@@ -126,10 +130,10 @@ function createGradientRenderer(canvas) {
       color = mix(color, orange, smoothstep(0.33, 0.65, band));
       color = mix(color, yellow, smoothstep(0.59, 0.96, band));
 
-      vec2 delta = (uv - pointer) * vec2(1.05, 0.84);
+      vec2 delta = (field - mouse) * vec2(1.05, 0.84);
       float light = exp(-8.0 * dot(delta, delta));
       color = mix(color, vec3(1.0, 0.91, 0.65), light * 0.24);
-      gl_FragColor = vec4(color, across * down * fade);
+      gl_FragColor = vec4(color, edge * fade);
     }
   `;
 
@@ -171,8 +175,9 @@ function createGradientRenderer(canvas) {
   gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
   const pointer = gl.getUniformLocation(program, "pointer");
   const scrollProgress = gl.getUniformLocation(program, "scrollProgress");
+  const fromBottom = gl.getUniformLocation(program, "fromBottom");
 
-  return (progress, mouse) => {
+  return (progress, mouse, reversed) => {
     const density = Math.min(devicePixelRatio, 1.5);
     const width = Math.max(1, Math.round(canvas.clientWidth * density));
     const height = Math.max(1, Math.round(canvas.clientHeight * density));
@@ -183,6 +188,7 @@ function createGradientRenderer(canvas) {
     gl.viewport(0, 0, width, height);
     gl.uniform2f(pointer, mouse.x, mouse.y);
     gl.uniform1f(scrollProgress, progress);
+    gl.uniform1f(fromBottom, reversed ? 1 : 0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 }
