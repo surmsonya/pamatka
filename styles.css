@@ -55,8 +55,51 @@ p, h1, h2, blockquote, ol {
   margin: 0;
 }
 
+.page-gradient {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100vh;
+  height: 100svh;
+  pointer-events: none;
+}
+
+.page-gradient[data-active] {
+  position: fixed;
+}
+
+.page-gradient::before {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at var(--glow-x, 50%) var(--glow-y, 45%), #ffe9938c, transparent 53%),
+    linear-gradient(173deg, #ff479c, #ff766e 39%, #ffab66 67%, #fff1a1);
+  mask-image:
+    linear-gradient(#000 42%, transparent 98%),
+    linear-gradient(to right, transparent, #000 var(--gradient-edge, 0%), #000 calc(100% - var(--gradient-edge, 0%)), transparent);
+  mask-composite: intersect;
+  transform: scaleX(var(--gradient-width, 1));
+  opacity: var(--gradient-opacity, 1);
+  content: "";
+}
+
+.page-gradient canvas {
+  display: none;
+  width: 100%;
+  height: 100%;
+}
+
+.page-gradient[data-renderer="webgl"] canvas {
+  display: block;
+}
+
+.page-gradient[data-renderer="webgl"]::before {
+  display: none;
+}
+
 .page {
   --display-size: clamp(46px, 10.7vw, 155px);
+  position: relative;
+  z-index: 1;
   width: min(100% - 88px, 1160px);
   margin-inline: auto;
 }
@@ -111,13 +154,6 @@ p, h1, h2, blockquote, ol {
   inset: -.19em -.31em;
   opacity: 0;
   transition: opacity 270ms ease;
-}
-
-.hero .gradient-heading::before {
-  --surface-radius: clamp(20px, .34em, 56px);
-  --edge-blur: clamp(18px, .34em, 57px);
-  --edge-width: clamp(4px, .075em, 11px);
-  inset: -.16em -.19em -.13em;
 }
 
 .gradient-heading:focus-visible::before {
