@@ -16,6 +16,7 @@
   --link: #b0214f;
   --warm-gradient: linear-gradient(164deg, #ff439e 4%, #ff6684 37%, #ff885a 70%, #ffe478 100%);
   --warm-edge: #fff7aa;
+  --leading-scale: .775;
   --flake: polygon(43% 0, 57% 0, 57% 29%, 71% 29%, 71% 14%, 86% 14%, 86% 29%, 71% 29%, 71% 43%, 100% 43%, 100% 57%, 71% 57%, 71% 71%, 86% 71%, 86% 86%, 71% 86%, 71% 71%, 57% 71%, 57% 100%, 43% 100%, 43% 71%, 29% 71%, 29% 86%, 14% 86%, 14% 71%, 29% 71%, 29% 57%, 0 57%, 0 43%, 29% 43%, 29% 29%, 14% 29%, 14% 14%, 29% 14%, 29% 29%, 43% 29%);
   font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
 }
@@ -68,7 +69,7 @@ p, h1, h2, blockquote, ol {
 }
 
 .hero h1 {
-  font: normal clamp(46px, 10.7vw, 155px)/.82 "5by7", "Snow Pixel", "Arial Black", sans-serif;
+  font: normal clamp(46px, 10.7vw, 155px)/calc(.7em + .12em * var(--leading-scale)) "5by7", "Snow Pixel", "Arial Black", sans-serif;
   letter-spacing: -.025em;
   width: fit-content;
   margin-inline: auto;
@@ -84,7 +85,7 @@ p, h1, h2, blockquote, ol {
   margin: clamp(32px, 4.5vh, 58px) 0 0 auto;
   font-size: clamp(20px, 2vw, 29px);
   font-weight: 500;
-  line-height: 1.24;
+  line-height: calc(1em + .24em * var(--leading-scale));
   letter-spacing: -.031em;
   text-wrap: pretty;
 }
@@ -144,19 +145,19 @@ p, h1, h2, blockquote, ol {
   margin-top: var(--step-gap);
 }
 
-.step h2 {
+.step h2, .help h2 {
   align-self: start;
   width: fit-content;
   max-width: 445px;
   font-size: clamp(25px, 2.3vw, 33px);
-  line-height: 1.13;
+  line-height: calc(1em + .13em * var(--leading-scale));
   letter-spacing: -.05em;
   text-wrap: balance;
 }
 
 .step-body, .afterword, .help p {
   font-size: clamp(17px, 1.6vw, 22px);
-  line-height: 1.41;
+  line-height: calc(1em + .41em * var(--leading-scale));
   letter-spacing: -.022em;
 }
 
@@ -221,19 +222,39 @@ p, h1, h2, blockquote, ol {
 }
 
 .copy-button {
-  margin-top: 12px;
-  padding: 5px 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
   border: 0;
+  border-radius: var(--surface-radius);
   background: none;
-  color: var(--ink);
-  font: inherit;
-  font-size: .79em;
-  font-weight: 700;
+  color: inherit;
 }
 
-.copy-button:hover {
-  text-decoration: underline;
-  text-underline-offset: .17em;
+.prompt-block:has(.copy-button:hover)::before {
+  filter: saturate(1.13);
+}
+
+.copy-status {
+  position: absolute;
+  right: 12px;
+  bottom: 0;
+  z-index: 1;
+  transform: translateY(50%);
+  border-radius: 999px;
+  padding: .38em .75em;
+  background: var(--ink);
+  color: #fff;
+  font-size: .75em;
+  font-weight: 700;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.copy-status:empty {
+  opacity: 0;
 }
 
 .victory-button {
@@ -274,11 +295,8 @@ p, h1, h2, blockquote, ol {
 }
 
 .help h2 {
-  align-self: start;
-  width: fit-content;
   scroll-margin-top: 30px;
-  font: normal clamp(33px, 4.6vw, 63px)/1 "Snow Pixel", "Arial Black", sans-serif;
-  letter-spacing: -.03em;
+  text-transform: lowercase;
 }
 
 .help-link {
@@ -376,7 +394,7 @@ p, h1, h2, blockquote, ol {
     gap: 16px;
   }
 
-  .step h2 {
+  .step h2, .help h2 {
     max-width: min(100%, 32ch);
     font-size: clamp(26px, 5.6vw, 33px);
   }

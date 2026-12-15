@@ -1,7 +1,6 @@
 const prompt = document.querySelector(".prompt");
 const copyButton = document.querySelector(".copy-button");
 const copyStatus = document.querySelector(".copy-status");
-const copyLabel = copyButton.textContent;
 let resetCopyState;
 
 copyButton.hidden = false;
@@ -41,10 +40,8 @@ copyButton.addEventListener("click", async () => {
 
 function showCopyStatus(message) {
   clearTimeout(resetCopyState);
-  copyButton.textContent = message;
   copyStatus.textContent = message;
   resetCopyState = setTimeout(() => {
-    copyButton.textContent = copyLabel;
     copyStatus.textContent = "";
   }, 2000);
 }
